@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Security: lock down where code, styles, frames & network calls may come from.
+       This is the main defense against XSS — even if malicious markup were injected,
+       the browser refuses to execute scripts from untrusted origins.
+       NOTE: if you add/replace a Piped search instance, add its domain to connect-src. -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    base-uri 'self';
+    object-src 'none';
+    form-action 'self';
+    frame-ancestors 'self';
+    script-src 'self' https://www.youtube.com https://s.ytimg.com;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src https://fonts.gstatic.com;
+    img-src 'self' data: https:;
+    media-src https:;
+    frame-src https://www.youtube.com https://www.youtube-nocookie.com;
+    connect-src 'self' https://pipedapi.kavin.rocks https://pipedapi.adminforge.de https://api.piped.private.coffee https://pipedapi.leptons.xyz https://www.youtube.com;
+  " />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <title>Melody Mailbox ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=14" />
+</head>
+<body>
+  <div class="stars"></div>
+
+  <header class="topbar">
+    <h1 class="logo">✦ Melody&nbsp;Mailbox ✦</h1>
+    <p class="tagline">pick a player · find a tune · share the vibe</p>
+  </header>
+
+  <!-- STEP 1: device picker -->
+  <section class="devices" id="devicePicker">
+    <button class="device-chip" data-device="boombox">
+      <span class="chip-emoji">📻</span><span>Boombox</span>
+    </button>
+    <button class="device-chip" data-device="cassette">
+      <span class="chip-emoji">📼</span><span>Cassette</span>
+    </button>
+    <button class="device-chip" data-device="cd">
+      <span class="chip-emoji">💿</span><span>CD Player</span>
+    </button>
+    <button class="device-chip" data-device="ipod">
+      <span class="chip-emoji">🎧</span><span>iPod</span>
+    </button>
+    <button class="device-chip" data-device="turntable">
+      <span class="chip-emoji">🎚️</span><span>Turntable</span>
+    </button>
+  </section>
+
+  <main class="stage">
+    <!-- the animated device art renders here -->
+    <div class="device-display" id="deviceDisplay"></div>
+
+    <!-- message shown to a recipient who opened a shared link (after the device) -->
+    <div class="gift-note" id="giftNote" hidden>
+      <span class="gift-from" id="giftFrom"></span>
+      <p class="gift-msg" id="giftMsg"></p>
+      <button class="reset-btn" id="resetBtn">✨ Start fresh — make your own</button>
+    </div>
+
+    <!-- now playing -->
+    <div class="now-playing" id="nowPlaying">
+      <div class="np-title" id="npTitle">No song loaded</div>
+      <div class="np-artist" id="npArtist">choose a device & search below</div>
+    </div>
+
+    <!-- transport controls -->
+    <div class="controls">
+      <button class="ctrl-btn" id="playBtn" title="Play / Pause" disabled>▶</button>
+      <input type="range" id="seek" class="seek" value="0" min="0" max="100" step="0.1" disabled />
+      <span class="time" id="timeLabel">0:00 / 0:00</span>
+      <div class="vol-wrap">
+        <span class="vol-ico">🔊</span>
+        <input type="range" id="vol" class="vol" value="80" min="0" max="100" />
+      </div>
+    </div>
+
+    <!-- share -->
+    <div class="share-box">
+      <label class="msg-label" for="msgInput">💌 Add a note for your friend (optional)</label>
+      <textarea id="msgInput" class="msg-input" maxlength="20000" rows="3"
+                placeholder="e.g. This song reminds me of you — turn it up! 💜"></textarea>
+      <div class="msg-extra">
+        <input type="text" id="fromInput" class="from-input" maxlength="40" placeholder="from… (your name)" />
+        <span class="msg-count" id="msgCount">0/2000 words</span>
+      </div>
+      <div class="share-row">
+        <button class="share-btn" id="shareBtn" disabled>🔗 Generate share link</button>
+        <input type="text" id="shareLink" class="share-link" readonly placeholder="your shareable link appears here…" />
+        <button class="copy-btn" id="copyBtn" disabled>Copy</button>
+      </div>
+      <button class="reset-btn" id="resetBtnMain" type="button">🔄 Start fresh / clear</button>
+    </div>
+  </main>
+
+  <!-- search -->
+  <section class="search-area">
+    <form class="search-form" id="searchForm">
+      <input type="text" id="searchInput" class="search-input" maxlength="150"
+             placeholder="Search a song… (or paste a YouTube link)" autocomplete="off"
+             spellcheck="false" />
+      <button type="submit" class="search-go" id="searchGo">Search</button>
+    </form>
+    <div class="results" id="results"></div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- hidden YouTube audio host -->
+  <div id="ytHost" aria-hidden="true"></div>
+
+  <footer class="foot">made with ♡ — audio via YouTube</footer>
+
+  <script src="app.js?v=14"></script>
+</body>
+</html>
